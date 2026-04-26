@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>View Users</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/view_contacts.css') }}">
+</head>
+<body>
+
+<header>
+    <div class="logo">Cricket Academy Admin</div>
+    <nav>
+        <a href="/dashboard_admin">Dashboard</a>
+        <a href="/view_users">Users</a>
+        <a href="/view_contacts">Contacts</a>
+        <a href="/logout">Logout</a>
+    </nav>
+</header>
+
+<div class="container">
+    <section class="page-header">
+        <div>
+            <h1>Registered Users</h1>
+            <p>Manage all academy users from one place. Edit user details or remove users safely.</p>
+        </div>
+        <a href="/dashboard_admin" class="btn btn-secondary">Back to Dashboard</a>
+    </section>
+
+    <div class="table-wrapper">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for user in users %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.email }}</td>
+                    <td>
+                        <a href="/update_user/{{ user.email }}" class="btn btn-edit">Edit</a>
+                        <form method="POST" action="/delete_user/{{ user.email }}" class="inline-form">
+                            <button type="submit" class="btn btn-delete" onclick="return confirm('Delete this user?')">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+</body>
+</html>

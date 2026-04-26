@@ -1,0 +1,142 @@
+/* ================= GENERAL ================= */
+
+body{
+    font-family: Arial;
+    margin:0;
+    padding:0;
+}
+
+/* ================= ROBOT (HOMEPAGE) ================= */
+
+.chatbot-container{
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    display: flex;
+    align-items: center;
+    animation: float 3s ease-in-out infinite;
+    z-index: 1000;
+    cursor: pointer;
+}
+
+/* speech bubble */
+.chat-message{
+    background: white;
+    padding: 12px 18px;
+    border-radius: 20px;
+    font-size: 16px;
+    margin-right: 10px;
+    box-shadow: 0px 5px 20px rgba(0,0,0,0.2);
+    font-weight: 500;
+}
+
+/* robot image */
+.robot img{
+    width: 280px;
+    height: auto;
+    cursor: pointer;
+    animation: wave 2s infinite;
+    transform-origin: bottom center;
+}
+
+/* floating animation */
+@keyframes float{
+    0%{ transform: translateY(0px); }
+    50%{ transform: translateY(-10px); }
+    100%{ transform: translateY(0px); }
+}
+
+/* waving animation */
+@keyframes wave{
+    0%{ transform: rotate(0deg); }
+    25%{ transform: rotate(5deg); }
+    50%{ transform: rotate(0deg); }
+    75%{ transform: rotate(-5deg); }
+    100%{ transform: rotate(0deg); }
+}
+
+
+/* ================= CHAT PAGE ================= */
+
+/* background for chat page */
+body.chat-page{
+    background: linear-gradient(to bottom, #dfe9f3, #ffffff);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+}
+
+/* main container */
+.chat-container{
+    width: 420px;
+    height: 90vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* top message */
+.top-box{
+    background: white;
+    padding: 15px;
+    border-radius: 20px;
+    margin-top: 20px;
+    text-align: center;
+    font-weight: bold;
+    box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+}
+
+/* chat area */
+.chatbox{
+    flex: 1;
+    padding: 10px;
+    overflow-y: auto;
+}
+
+/* user message (right) */
+.user-msg{
+    background: #4facfe;
+    color: white;
+    padding: 12px;
+    border-radius: 20px;
+    max-width: 70%;
+    margin: 10px;
+    margin-left: auto;
+}
+
+/* bot message (left) */
+.bot-msg{
+    background: white;
+    padding: 12px;
+    border-radius: 20px;
+    max-width: 70%;
+    margin: 10px;
+    box-shadow: 0px 5px 15px rgba(0,0,0,0.1);
+}
+
+/* input area */
+.input-area{
+    display: flex;
+    padding: 10px;
+}
+
+/* input field */
+#message{
+    flex: 1;
+    padding: 12px;
+    border-radius: 20px;
+    border: none;
+    outline: none;
+}
+
+/* send button */
+button{
+    margin-left: 10px;
+    padding: 12px 18px;
+    border-radius: 50%;
+    border: none;
+    background: #4facfe;
+    color: white;
+    cursor: pointer;
+}
