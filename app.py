@@ -2,13 +2,14 @@ from flask import Flask, render_template, request, redirect, session, flash, jso
 from flask.cli import load_dotenv
 from pymongo import MongoClient, DESCENDING
 from pymongo.errors import ServerSelectionTimeoutError
-from flask_mail import Mail, Message
 from bson.objectid import ObjectId
 from urllib.parse import urlparse
 import random, json
 from datetime import datetime
 import os
+import ssl
 import openai
+import config as local_config
 
 # ------------------------
 # Load environment variables
@@ -16,42 +17,38 @@ import openai
 load_dotenv()
 
 app = Flask(__name__)
-app.secret_key = "secretkey123"
+app.secret_key = os.getenv("SECRET_KEY", "secretkey123")
 
 # -------- ADMIN EMAILS --------
 ADMIN_EMAILS = ["shalakawagh22@gmail.com", "waghshalaka6@gmail.com"]
 
-# -------- MAIL CONFIG --------
-app.config['MAIL_SERVER'] = os.getenv("MAIL_SERVER") or "smtp.gmail.com"
-app.config['MAIL_PORT'] = int(os.getenv("MAIL_PORT") or 587)
-app.config['MAIL_USE_TLS'] = (os.getenv("MAIL_USE_TLS") or "True") == "True"
-mail_username = os.getenv("MAIL_USERNAME") or "shalakawagh22@gmail.com"
-mail_password = os.getenv("MAIL_PASSWORD") or "rzgbfxleuspfrbcf"
-app.config['MAIL_USERNAME'] = mail_username
-app.config['MAIL_PASSWORD'] = mail_password
-app.config['MAIL_DEFAULT_SENDER'] = mail_username
-app.config['MAIL_USE_SSL'] = False
-app.config['MAIL_DEBUG'] = True
-app.config['MAIL_SUPPRESS_SEND'] = False
+# -------- EMAIL SETTINGS --------
+EMAIL_SENDER = os.getenv("MAIL_USERNAME") or getattr(local_config, "MAIL_USERNAME", "shalakawagh22@gmail.com")
+EMAIL_PASSWORD = os.getenv("MAIL_PASSWORD") or getattr(local_config, "MAIL_PASSWORD", "fjsyuwgpyreijhfy")
+EMAIL_HOST = os.getenv("MAIL_SERVER") or getattr(local_config, "MAIL_SERVER", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("MAIL_PORT") or getattr(local_config, "MAIL_PORT", 587))
+EMAIL_USE_TLS = (os.getenv("MAIL_USE_TLS") or str(getattr(local_config, "MAIL_USE_TLS", False))).lower() in ("1", "true", "yes", "on")
+EMAIL_USE_SSL = (os.getenv("MAIL_USE_SSL") or str(getattr(local_config, "MAIL_USE_SSL", False))).lower() in ("1", "true", "yes", "on")
 
-mail = Mail(app)
+print(f"✓ Email configured: {EMAIL_SENDER} on {EMAIL_HOST}:{EMAIL_PORT} (TLS={EMAIL_USE_TLS} SSL={EMAIL_USE_SSL})")
 
 # -------- MONGODB --------
-MONGO_URI = os.getenv("MONGO_URI")
+MONGO_URI = os.getenv("MONGO_URI") or "mongodb+srv://cricket_academy_db:cricket_academy_db@cluster0.lxslb2u.mongodb.net/?appName=Cluster0"
 if not MONGO_URI:
-    print("WARNING: MONGO_URI is not configured. Defaulting to local MongoDB at mongodb://localhost:27017/. Set the MONGO_URI environment variable to use Atlas.")
-    MONGO_URI = "mongodb://localhost:27017/"
+    print("WARNING: MONGO_URI is not configured.")
+    raise ValueError("MONGO_URI must be set")
 else:
-    print(f"Using MongoDB URI: {MONGO_URI[:40]}... (masked)")
+    print(f"✓ Using MongoDB Atlas: {MONGO_URI[:50]}... (masked)")
 
 use_tls = MONGO_URI.startswith("mongodb+srv://")
 try:
-    client = MongoClient(MONGO_URI, tls=use_tls, serverSelectionTimeoutMS=5000)
+    client = MongoClient(MONGO_URI, tls=use_tls, serverSelectionTimeoutMS=15000, connectTimeoutMS=15000, socketTimeoutMS=15000, retryWrites=True)
     client.server_info()
-    print("MongoDB connected successfully.")
+    print("✓ MongoDB connected successfully to Atlas.")
 except ServerSelectionTimeoutError as e:
-    print("ERROR: Could not connect to MongoDB:", str(e))
-    raise
+    print("✗ ERROR: Could not connect to MongoDB Atlas:", str(e)[:200])
+    print("Trying to connect anyway - cluster may initialize on first request...")
+    client = MongoClient(MONGO_URI, tls=use_tls, serverSelectionTimeoutMS=15000, connectTimeoutMS=15000, socketTimeoutMS=15000, retryWrites=True)
 db = client["cricket_academy_db"]
 
 users = db["users"]
@@ -102,18 +99,111 @@ def register():
         otp = str(random.randint(100000, 999999))
         session.update({"otp": otp, "name": name, "email": email, "password": password})
 
-        msg = Message("Cricket Academy OTP Verification", recipients=[email])
-        msg.body = f"Your OTP for registration is: {otp}"
+        # Send OTP via email using direct SMTP
+        email_sent = False
         try:
-            mail.send(msg)
+            import smtplib
+            from email.mime.text import MIMEText
+            from email.mime.multipart import MIMEMultipart
+
+            sender = EMAIL_SENDER
+            sender_password = EMAIL_PASSWORD
+            recipient = email
+
+            print(f"\n{'='*60}")
+            print("📧 SENDING OTP EMAIL")
+            print(f"From: {sender}")
+            print(f"To: {recipient}")
+            print(f"OTP: {otp}")
+            print(f"Time: {datetime.now()}")
+
+            msg = MIMEMultipart('alternative')
+            msg['Subject'] = 'Cricket Academy - OTP Verification'
+            msg['From'] = f"Elite Cricket Academy <{sender}>"
+            msg['To'] = recipient
+
+            text = f"""Your OTP for Cricket Academy registration is:\n\n{otp}\n\nDo not share this OTP with anyone.\n\nBest regards,\nElite Cricket Academy Team"""
+
+            html = f"""\
+            <html>
+              <body>
+                <div style="font-family: Poppins, Arial; max-width: 600px; margin: 0 auto;">
+                  <h2 style="color: #10b981;">Cricket Academy Registration</h2>
+                  <p>Your OTP for registration is:</p>
+                  <h1 style="color: #10b981; letter-spacing: 5px; font-size: 32px;">{otp}</h1>
+                  <p style="color: #666;">Please do not share this OTP with anyone.</p>
+                  <p style="color: #999; font-size: 12px;">Valid for 10 minutes</p>
+                  <hr style="border: none; border-top: 1px solid #ddd; margin: 20px 0;">
+                  <p style="color: #999; font-size: 12px;">Elite Cricket Academy<br>© 2026 All Rights Reserved</p>
+                </div>
+              </body>
+            </html>
+            """
+
+            part1 = MIMEText(text, 'plain')
+            part2 = MIMEText(html, 'html')
+            msg.attach(part1)
+            msg.attach(part2)
+
+            print("📡 Connecting to SMTP server...")
+            ssl_context = ssl.create_default_context()
+            if EMAIL_USE_SSL:
+                server = smtplib.SMTP_SSL(EMAIL_HOST, EMAIL_PORT, context=ssl_context, timeout=20)
+                server.ehlo()
+            else:
+                server = smtplib.SMTP(EMAIL_HOST, EMAIL_PORT, timeout=20)
+                server.set_debuglevel(1)
+                server.ehlo()
+                if EMAIL_USE_TLS:
+                    server.starttls(context=ssl_context)
+                    server.ehlo()
+
+            print("🔐 Authenticating...")
+            server.login(sender, sender_password)
+
+            print("✉️  Sending message...")
+            send_result = server.sendmail(sender, [recipient], msg.as_string())
+            server.quit()
+
+            if send_result:
+                print(f"❌ SENDMAIL ERROR: recipient refused: {send_result}")
+                raise smtplib.SMTPRecipientsRefused(send_result)
+
+            email_sent = True
+            print(f"✅ SUCCESS: Email sent to {recipient}")
+            print(f"{'='*60}\n")
+            flash(f"✅ OTP sent to {recipient}! Check your inbox.")
+
+        except smtplib.SMTPRecipientsRefused as e:
+            print(f"❌ RECIPIENTS REFUSED: {e}")
+            print(f"Invalid email: {recipient}")
+            print(f"DEBUG OTP: {otp}")
+            print(f"{'='*60}\n")
+            flash("❌ Email address invalid. Please enter a valid email.")
+
+        except smtplib.SMTPAuthenticationError as e:
+            print(f"❌ AUTH FAILED: {e}")
+            print(f"DEBUG OTP: {otp}")
+            print(f"{'='*60}\n")
+            flash("❌ Email authentication failed. Please verify MAIL_USERNAME/MAIL_PASSWORD and use a valid Gmail app password.")
+
+        except smtplib.SMTPException as e:
+            print(f"❌ SMTP ERROR ({type(e).__name__}): {e}")
+            print(f"DEBUG OTP: {otp}")
+            print(f"{'='*60}\n")
+            flash("❌ Email sending error. Please try again later.")
+
         except Exception as e:
+            print(f"❌ ERROR ({type(e).__name__}): {str(e)}")
             import traceback
             traceback.print_exc()
-            flash("Unable to send OTP email. Check server logs or email configuration.")
-            return redirect("/register")
+            print(f"DEBUG OTP: {otp}")
+            print(f"{'='*60}\n")
+            flash("❌ Email sending failed. Please try again.")
 
-        flash("OTP sent to your email.")
-        return redirect("/verify_email")
+        if email_sent:
+            return redirect("/verify_email")
+        return redirect("/register")
     return render_template("register.html")
 
 # ------------------ VERIFY OTP ------------------
@@ -160,6 +250,24 @@ def dashboard_user():
     user = users.find_one({"email": session['user']})
     recent_reviews = list(reviews_collection.find().sort("created_at", DESCENDING).limit(5))
     return render_template("dashboard_user.html", player=player, user=user, recent_reviews=recent_reviews)
+
+# -------- API: Get Academy Location --------
+@app.route('/api/academy-location')
+def get_academy_location():
+    """API endpoint to provide academy location data"""
+    location_data = {
+        "name": local_config.ACADEMY_LOCATION.get("name", "Elite Cricket Academy"),
+        "street_address": local_config.ACADEMY_LOCATION.get("street_address", ""),
+        "city": local_config.ACADEMY_LOCATION.get("city", ""),
+        "state": local_config.ACADEMY_LOCATION.get("state", ""),
+        "pincode": local_config.ACADEMY_LOCATION.get("pincode", ""),
+        "country": local_config.ACADEMY_LOCATION.get("country", "India"),
+        "phone": local_config.ACADEMY_LOCATION.get("phone", ""),
+        "email": local_config.ACADEMY_LOCATION.get("email", ""),
+        "latitude": local_config.ACADEMY_LOCATION.get("latitude", 0),
+        "longitude": local_config.ACADEMY_LOCATION.get("longitude", 0),
+    }
+    return jsonify(location_data)
 
 @app.route("/dashboard_admin")
 def dashboard_admin():
@@ -752,7 +860,7 @@ def submit_review():
 # ---------------- PERFORMANCE ANALYTICS ----------------
 performance_collection = db["performance"]
 
-@app.route('/performance/add', methods=['POST'])
+@app.route('/admin/performance/add', methods=['POST'])
 def admin_add_performance():
     if session.get('user') not in ADMIN_EMAILS:
         return redirect('/login')
@@ -770,7 +878,7 @@ def admin_add_performance():
     flash("Performance record added!")
     return redirect('/dashboard_admin#performance')
 
-@app.route('/performance/delete/<id>', methods=['POST'])
+@app.route('/admin/performance/delete/<id>', methods=['POST'])
 def admin_delete_performance(id):
     if session.get('user') not in ADMIN_EMAILS:
         return redirect('/login')
