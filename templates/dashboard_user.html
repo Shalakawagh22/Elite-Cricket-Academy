@@ -33,7 +33,13 @@
 
         body {
             font-family: 'Poppins', sans-serif;
-            background: linear-gradient(135deg, #f9fafb 0%, #f0fdf4 100%);
+            background-color: #f9fafb;
+            background-image: linear-gradient(135deg, rgba(249,250,251,0.95), rgba(240,253,244,0.95)), url('/static/images/global_bg.png');
+            background-size: cover;
+            background-position: center top;
+            background-repeat: no-repeat;
+            background-attachment: fixed;
+            background-blend-mode: lighten;
             color: var(--text-dark);
             line-height: 1.6;
             min-height: 100vh;
@@ -592,6 +598,243 @@
             margin-top: 16px;
         }
 
+        /* ===== LOCATION SECTION ===== */
+        .location-section {
+            padding: 80px 40px;
+            background: linear-gradient(135deg, #ffffff 0%, #f0fdf4 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .location-section::before {
+            content: '';
+            position: absolute;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, transparent 70%);
+            border-radius: 50%;
+            top: -200px;
+            right: -200px;
+            pointer-events: none;
+        }
+
+        .location-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 2;
+        }
+
+        .location-title {
+            font-size: 42px;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, var(--text-dark), var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .location-wrapper {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr;
+            gap: 40px;
+            align-items: stretch;
+            animation: slideUp 0.6s ease-out;
+        }
+
+        .location-info-card {
+            background: linear-gradient(135deg, var(--surface), #f0fdf4);
+            padding: 40px;
+            border-radius: 20px;
+            border: 2px solid var(--border);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
+            transition: all 0.4s cubic-bezier(0.23, 1, 0.32, 1);
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .location-info-card:hover {
+            border-color: var(--primary);
+            transform: translateY(-8px);
+            box-shadow: 0 20px 50px rgba(16, 185, 129, 0.15);
+        }
+
+        .location-info-card h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--text-dark);
+            margin-bottom: 28px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .location-details {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        .detail-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .detail-icon {
+            font-size: 28px;
+            flex-shrink: 0;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .detail-item strong {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .detail-item p {
+            font-size: 15px;
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .address-text {
+            color: var(--text-dark);
+        }
+
+        .contact-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .contact-link::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--primary);
+            transition: width 0.3s ease;
+        }
+
+        .contact-link:hover {
+            color: var(--primary-dark);
+        }
+
+        .contact-link:hover::after {
+            width: 100%;
+        }
+
+        .directions-btn {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 14px 24px;
+            border: none;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 15px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.23, 1, 0.32, 1);
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .directions-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .directions-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(16, 185, 129, 0.4);
+        }
+
+        .directions-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .location-map-wrapper {
+            position: relative;
+            height: 500px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(16, 185, 129, 0.15);
+            animation: slideUp 0.6s ease-out 0.1s both;
+        }
+
+        .academy-map {
+            width: 100%;
+            height: 100%;
+            background: #f0f4f8;
+            position: relative;
+            z-index: 1;
+        }
+
+        .map-loader {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 10;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 16px;
+            border: 4px solid rgba(16, 185, 129, 0.2);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        .map-loader p {
+            color: var(--text-muted);
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .map-attribution {
+            position: absolute;
+            bottom: 8px;
+            right: 8px;
+            font-size: 11px;
+            color: rgba(31, 41, 55, 0.6);
+            background: rgba(255, 255, 255, 0.85);
+            padding: 4px 8px;
+            border-radius: 4px;
+            z-index: 5;
+            pointer-events: none;
+        }
+
         /* ===== FOOTER ===== */
         .footer {
             background: linear-gradient(135deg, var(--text-dark), #1f3a3f);
@@ -730,6 +973,7 @@
         <a href="/gamezone">Game Zone</a>
         <a href="/store">Shop</a>
         <a href="/training_schedule">Schedule</a>
+        <a href="#location">Location</a>
         {% if session.get('user') %}
         <a href="#profile">My Profile</a>
         <a href="/logout" class="login-btn">Logout</a>
@@ -968,6 +1212,55 @@
     </div>
 </section>
 
+<!-- LOCATION SECTION -->
+<section id="location" class="location-section">
+    <div class="location-container">
+        <h2 class="location-title">📍 Find Us Here</h2>
+        
+        <div class="location-wrapper">
+            <!-- Address Card -->
+            <div class="location-info-card">
+                <h3>Elite Cricket Academy</h3>
+                <div class="location-details">
+                    <div class="detail-item">
+                        <span class="detail-icon">🏠</span>
+                        <div>
+                            <strong>Address</strong>
+                            <p id="academy-address" class="address-text">Loading...</p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📱</span>
+                        <div>
+                            <strong>Phone</strong>
+                            <p><a id="academy-phone" href="tel:+919876543210" class="contact-link">Loading...</a></p>
+                        </div>
+                    </div>
+                    <div class="detail-item">
+                        <span class="detail-icon">📧</span>
+                        <div>
+                            <strong>Email</strong>
+                            <p><a id="academy-email" href="mailto:info@cricketacademy.com" class="contact-link">Loading...</a></p>
+                        </div>
+                    </div>
+                </div>
+                <button id="directions-btn" class="btn directions-btn" style="width: 100%; margin-top: 24px;">🗺️ Get Directions</button>
+            </div>
+
+            <!-- Map Container -->
+            <div class="location-map-wrapper">
+                <div id="academy-map" class="academy-map">
+                    <div class="map-loader">
+                        <div class="spinner"></div>
+                        <p>Loading map...</p>
+                    </div>
+                </div>
+                <p class="map-attribution">Map powered by Google Maps</p>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- REVIEW SECTION -->
 <section id="review" class="testimonial" style="background: linear-gradient(135deg, #f0fdf4 0%, #dbeafe 100%);">
     <div class="testimonial-overlay" style="max-width:900px;">
@@ -1131,6 +1424,51 @@
             localStorage.removeItem('userScrollPos');
         }
     });
+
+    // Load academy location and map data efficiently
+    const academyMap = document.getElementById('academy-map');
+    const addressText = document.getElementById('academy-address');
+    const phoneLink = document.getElementById('academy-phone');
+    const emailLink = document.getElementById('academy-email');
+    const directionsBtn = document.getElementById('directions-btn');
+
+    function updateLocationSection(location) {
+        const addressParts = [location.street_address, location.city, location.state, location.pincode, location.country]
+            .filter(Boolean)
+            .join(', ');
+
+        addressText.textContent = addressParts;
+        phoneLink.textContent = location.phone;
+        phoneLink.href = `tel:${location.phone.replace(/\s+/g, '')}`;
+        emailLink.textContent = location.email;
+        emailLink.href = `mailto:${location.email}`;
+
+        const mapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addressParts)}`;
+        directionsBtn.addEventListener('click', () => {
+            window.open(mapsUrl, '_blank');
+        });
+
+        const mapFrame = document.createElement('iframe');
+        const embedQuery = location.latitude && location.longitude
+            ? `${location.latitude},${location.longitude}`
+            : encodeURIComponent(addressParts);
+        mapFrame.src = `https://www.google.com/maps?q=${embedQuery}&output=embed`;
+        mapFrame.loading = 'lazy';
+        mapFrame.title = 'Elite Cricket Academy Location';
+        mapFrame.style.width = '100%';
+        mapFrame.style.height = '100%';
+        mapFrame.style.border = '0';
+        academyMap.innerHTML = '';
+        academyMap.appendChild(mapFrame);
+    }
+
+    fetch('/api/academy-location')
+        .then(response => response.json())
+        .then(updateLocationSection)
+        .catch(error => {
+            console.error('Location load failed:', error);
+            if (addressText) addressText.textContent = 'Unable to load address right now.';
+        });
 </script>
 
 </body>

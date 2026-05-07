@@ -251,6 +251,24 @@ def dashboard_user():
     recent_reviews = list(reviews_collection.find().sort("created_at", DESCENDING).limit(5))
     return render_template("dashboard_user.html", player=player, user=user, recent_reviews=recent_reviews)
 
+# -------- API: Get Academy Location --------
+@app.route('/api/academy-location')
+def get_academy_location():
+    """API endpoint to provide academy location data"""
+    location_data = {
+        "name": local_config.ACADEMY_LOCATION.get("name", "Elite Cricket Academy"),
+        "street_address": local_config.ACADEMY_LOCATION.get("street_address", ""),
+        "city": local_config.ACADEMY_LOCATION.get("city", ""),
+        "state": local_config.ACADEMY_LOCATION.get("state", ""),
+        "pincode": local_config.ACADEMY_LOCATION.get("pincode", ""),
+        "country": local_config.ACADEMY_LOCATION.get("country", "India"),
+        "phone": local_config.ACADEMY_LOCATION.get("phone", ""),
+        "email": local_config.ACADEMY_LOCATION.get("email", ""),
+        "latitude": local_config.ACADEMY_LOCATION.get("latitude", 0),
+        "longitude": local_config.ACADEMY_LOCATION.get("longitude", 0),
+    }
+    return jsonify(location_data)
+
 @app.route("/dashboard_admin")
 def dashboard_admin():
     if "user" not in session:
