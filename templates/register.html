@@ -249,6 +249,16 @@
             animation: slideUp 0.6s ease-out 0.3s both;
         }
 
+        .error-message {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .input-error {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+        }
         @media (max-width: 768px) {
             header {
                 flex-direction: column;
@@ -287,6 +297,14 @@
         <form method="POST" class="auth-form">
             <h2>Join Us Today 🎯</h2>
 
+            {% with messages = get_flashed_messages() %}
+            {% if messages %}
+            <div class="error">
+                {% for msg in messages %}<p>{{ msg }}</p>{% endfor %}
+            </div>
+            {% endif %}
+            {% endwith %}
+
             <input type="text" name="name" placeholder="Full Name" required>
             <input type="email" name="email" placeholder="Email Address" required>
             <input type="password" name="password" placeholder="Create Password" required>
@@ -304,4 +322,17 @@
         <p>© 2026 Elite Cricket Academy | All Rights Reserved</p>
     </footer>
 </body>
+<script src="/static/js/validation.js"></script>
+<script>
+attachValidation(document.querySelector('form'), [
+    { name: 'name', type: 'text' },
+    { name: 'email', type: 'email' },
+    { name: 'username', type: 'username' },
+    { name: 'age', type: 'age' },
+    { name: 'phone', type: 'numeric' },
+    { name: 'city', type: 'text' },
+    { name: 'team', type: 'text' },
+    { name: 'jersey', type: 'numeric' }
+]);
+</script>
 </html>

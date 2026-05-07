@@ -247,6 +247,16 @@
             left: 100%;
         }
 
+        .error-message {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .input-error {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+        }
         @media (max-width: 768px) {
             .contact-section {
                 padding: 60px 16px 40px;
@@ -320,4 +330,12 @@
 
     {% include 'footer.html' %}
 </body>
+<script src="/static/js/validation.js"></script>
+<script>
+attachValidation(document.querySelector('form'), [
+    { name: 'name', type: 'text' },
+    { name: 'email', type: 'email' },
+    { name: 'subject', type: 'text' }
+]);
+</script>
 </html>

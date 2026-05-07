@@ -262,6 +262,16 @@
             animation: slideUp 0.6s ease-out 0.3s both;
         }
 
+        .error-message {
+            color: #ef4444;
+            font-size: 13px;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .input-error {
+            border-color: #ef4444 !important;
+            background: #fef2f2 !important;
+        }
         @media (max-width: 768px) {
             header {
                 flex-direction: column;
@@ -327,4 +337,10 @@
         <p>© 2026 Elite Cricket Academy | All Rights Reserved</p>
     </footer>
 </body>
+<script src="/static/js/validation.js"></script>
+<script>
+attachValidation(document.querySelector('form'), [
+    { name: 'email', type: 'email' }
+]);
+</script>
 </html>
