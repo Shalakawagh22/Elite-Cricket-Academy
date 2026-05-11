@@ -33,7 +33,7 @@ function validateAge(input) {
 
 function validateNumeric(input) {
     const value = input.value.trim();
-    if (!/^[0-9]+$/.test(value)) {
+    if (value && !/^[0-9]+$/.test(value)) {
         showError(input, 'Only numbers are allowed');
         return false;
     }
@@ -41,14 +41,22 @@ function validateNumeric(input) {
     return true;
 }
 
+function filterNumericInput(input) {
+    input.value = input.value.replace(/[^0-9]/g, '');
+}
+
 function validateText(input) {
     const value = input.value.trim();
-    if (!/^[A-Za-z ]+$/.test(value)) {
+    if (value && !/^[A-Za-z ]+$/.test(value)) {
         showError(input, 'Only letters are allowed');
         return false;
     }
     clearError(input);
     return true;
+}
+
+function filterTextInput(input) {
+    input.value = input.value.replace(/[^A-Za-z ]/g, '');
 }
 
 function validateUsername(input) {
@@ -90,11 +98,17 @@ function attachValidation(form, config) {
         }
         if (!valid) e.preventDefault();
     });
-    // Real-time validation
+    // Real-time validation and filtering
     for (const field of config) {
         const input = form.querySelector(`[name="${field.name}"]`);
         if (!input) continue;
         input.addEventListener('input', function() {
+            // Apply filtering based on field type
+            switch (field.type) {
+                case 'numeric': filterNumericInput(input); break;
+                case 'text': filterTextInput(input); break;
+            }
+            // Then validate
             switch (field.type) {
                 case 'age': validateAge(input); break;
                 case 'numeric': validateNumeric(input); break;
